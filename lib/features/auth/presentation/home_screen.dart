@@ -47,8 +47,8 @@ class HomeScreen extends ConsumerWidget {
             _FeatureTile(
               icon: Icons.cloud,
               title: 'Weather Advisory',
-              subtitle: 'Coming soon',
-              onTap: null,
+              subtitle: '5-day forecast with farming advice',
+              onTap: () => context.go('/weather'),
             ),
           ],
         ),
