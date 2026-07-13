@@ -1,17 +1,121 @@
-# farmos
+# 🌾 FarmOS
 
-A new Flutter project.
+<p align="center">
+  <h3 align="center">AI Powered Digital Farming Platform for Indian Farmers</h3>
+</p>
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 📖 About
 
-A few resources to get you started if this is your first Flutter project:
+FarmOS is a modern digital agriculture platform built to simplify farming operations.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The platform enables farmers to rent agricultural equipment, receive live weather updates, book machinery, and manage farming activities through a single mobile application.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+This project is built using Flutter for the frontend and FastAPI with PostgreSQL for the backend.
+
+---
+
+# ✨ Current Features
+
+✅ OTP Authentication
+
+✅ Equipment Rental System
+
+✅ Equipment Listing
+
+✅ Equipment Booking
+
+✅ Live Weather Forecast
+
+✅ GPS Based Location Detection
+
+✅ PostgreSQL Database
+
+✅ FastAPI Backend
+
+---
+
+# 🛠 Tech Stack
+
+### Frontend
+
+- Flutter
+- Riverpod
+- GoRouter
+- Dio
+
+### Backend
+
+- FastAPI
+- PostgreSQL
+- SQLAlchemy
+- Pydantic
+
+### APIs
+
+- Open-Meteo Weather API
+- Geocoding API
+
+---
+
+# 📂 Project Structure
+
+```
+lib/
+ ├── core/
+ ├── features/
+ │     ├── auth/
+ │     ├── weather/
+ │     ├── equipment_rental/
+ │
+ ├── shared/
+```
+
+---
+
+# 🚀 Future Roadmap
+
+- 🤖 AI Crop Disease Detection
+
+- 🛒 Marketplace for Seeds & Fertilizers
+
+- 🚜 Labour Hiring
+
+- 🌦 AI Weather Advisory
+
+- 📈 Live Mandi Prices
+
+- 💳 Online Payments
+
+- 🔔 Push Notifications
+
+- 🗺 Equipment Map
+
+- 📊 Farm Analytics
+
+- 💰 Expense Tracker
+
+---
+
+# 📱 Screenshots
+
+Coming Soon
+
+---
+
+# 👨‍💻 Developer
+
+**Kshitij Bokde**
+
+Computer Engineering Student
+
+DY Patil Pimpri
+
+---
+
+# ⭐ Support
+
+If you like this project,
+
+please ⭐ the repository.
