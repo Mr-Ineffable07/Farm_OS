@@ -102,6 +102,8 @@ lib/
 
 # 📱 Screenshots
 
+# 📱 Screenshots
+
 ## Login
 ![Login](assets/screenshots/login.png)
 
@@ -112,14 +114,13 @@ lib/
 ![Weather](assets/screenshots/weather.png)
 
 ## Equipment List
-![Equipment List](assets/screenshots/equipment_list.png)
+![Equipment List](assets/screenshots/List_Equipment.png)
 
 ## Add Equipment
-![Add Equipment](assets/screenshots/add_equipment.png)
+![Add Equipment](assets/screenshots/Equipment%20rental.png)
 
 ## Book Equipment
-![Book Equipment](assets/screenshots/book_equipment.png)
-
+![Book Equipment](assets/screenshots/Book_Equipment.png)
 ---
 
 # 👨‍💻 Developer
