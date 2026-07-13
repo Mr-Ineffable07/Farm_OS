@@ -49,6 +49,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Ref ref) {
-    ref.listen(authControllerProvider, (_, __) => notifyListeners());
-  }
+  ref.listen<AuthState>(
+    authControllerProvider,
+    (_, _) => notifyListeners(),
+  );
+}
 }

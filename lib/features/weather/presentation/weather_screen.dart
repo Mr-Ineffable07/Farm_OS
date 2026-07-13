@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_theme.dart';
 import '../domain/weather_provider.dart';
 import '../domain/weather_model.dart';
 
@@ -11,25 +13,41 @@ class WeatherScreen extends ConsumerWidget {
     final forecastAsync = ref.watch(weatherForecastProvider);
 
     return Scaffold(
+      backgroundColor: FarmOSColors.cream,
       appBar: AppBar(
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Weather Advisory'),
-            Text(
-              'Pune District',
-              style: TextStyle(fontSize: 12, color: Colors.white70),
-            ),
-          ],
+        title: Consumer(
+          builder: (context, ref, _) {
+            final forecast = ref.watch(weatherForecastProvider);
+            final locationName = forecast.maybeWhen(
+              data: (f) => f.locationName,
+              orElse: () => 'Loading...',
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Weather Advisory'),
+                Text(
+                  locationName,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                ),
+              ],
+            );
+          },
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(3),
+          child: Container(height: 3, color: FarmOSColors.amber),
         ),
       ),
       body: forecastAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: FarmOSColors.midGreen),
+        ),
         error: (e, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+              const Icon(Icons.cloud_off, size: 48, color: FarmOSColors.grey),
               const SizedBox(height: 12),
               const Text('Could not load weather data.'),
               const SizedBox(height: 12),
@@ -42,24 +60,34 @@ class WeatherScreen extends ConsumerWidget {
         ),
         data: (forecast) {
           return RefreshIndicator(
+            color: FarmOSColors.midGreen,
             onRefresh: () async => ref.refresh(weatherForecastProvider),
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // Today's highlight card
-                _TodayCard(day: forecast.days!.first),
-                const SizedBox(height: 16),
+                _TodayCard(day: forecast.days.first),
+                const SizedBox(height: 20),
                 const Text(
                   '5-Day Forecast',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: FarmOSColors.nearBlack,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                ...forecast.days!.map((day) => _ForecastRow(day: day)),
+                ...forecast.days.map(
+                  (day) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _ForecastRow(day: day),
+                  ),
+                ),
               ],
             ),
           );
         },
       ),
+      bottomNavigationBar: _BottomNav(currentIndex: 2),
     );
   }
 }
@@ -70,8 +98,22 @@ class _TodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.green.shade50,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [FarmOSColors.deepGreen, FarmOSColors.midGreen],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: FarmOSColors.deepGreen.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -84,44 +126,51 @@ class _TodayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Today',
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                      'TODAY',
+                      style: TextStyle(
+                        color: Colors.white60,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1,
+                      ),
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       day.weatherDescription,
                       style: const TextStyle(
-                        fontSize: 20,
+                        color: Colors.white,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
-                Text(day.weatherEmoji, style: const TextStyle(fontSize: 48)),
+                Text(day.weatherEmoji, style: const TextStyle(fontSize: 52)),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _WeatherStat(
-                  icon: Icons.thermostat,
                   label: 'Max',
                   value: '${day.maxTemp.toStringAsFixed(0)}°C',
+                  icon: Icons.thermostat,
                 ),
                 _WeatherStat(
-                  icon: Icons.thermostat_auto,
                   label: 'Min',
                   value: '${day.minTemp.toStringAsFixed(0)}°C',
+                  icon: Icons.thermostat_auto,
                 ),
                 _WeatherStat(
-                  icon: Icons.water_drop,
                   label: 'Rain',
                   value: '${day.precipitation.toStringAsFixed(1)}mm',
+                  icon: Icons.water_drop,
                 ),
                 _WeatherStat(
-                  icon: Icons.air,
                   label: 'Wind',
-                  value: '${day.windSpeed.toStringAsFixed(0)}km/h',
+                  value: '${day.windSpeed.toStringAsFixed(0)} km/h',
+                  icon: Icons.air,
                 ),
               ],
             ),
@@ -129,17 +178,17 @@ class _TodayCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.shade100,
-                borderRadius: BorderRadius.circular(8),
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.agriculture, color: Colors.green, size: 20),
-                  const SizedBox(width: 8),
+                  const Text('🌾', style: TextStyle(fontSize: 18)),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       day.farmingAdvice,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
                     ),
                   ),
                 ],
@@ -169,73 +218,150 @@ class _ForecastRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 80,
-              child: Text(
-                _dayLabel,
-                style: const TextStyle(fontWeight: FontWeight.w500),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: FarmOSColors.lightGrey),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              _dayLabel,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: FarmOSColors.nearBlack,
+                fontSize: 13,
               ),
             ),
-            Text(day.weatherEmoji, style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                day.weatherDescription,
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
-              ),
+          ),
+          Text(day.weatherEmoji, style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              day.weatherDescription,
+              style: const TextStyle(fontSize: 13, color: FarmOSColors.grey),
             ),
-            if (day.precipitation > 0)
-              Row(
-                children: [
-                  const Icon(Icons.water_drop, size: 14, color: Colors.blue),
-                  const SizedBox(width: 2),
-                  Text(
-                    '${day.precipitation.toStringAsFixed(1)}mm',
-                    style: const TextStyle(fontSize: 12, color: Colors.blue),
+          ),
+          if (day.precipitation > 0)
+            Row(
+              children: [
+                const Icon(Icons.water_drop, size: 13, color: Colors.blue),
+                const SizedBox(width: 2),
+                Text(
+                  '${day.precipitation.toStringAsFixed(1)}mm',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.blue,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-            Text(
-              '${day.minTemp.toStringAsFixed(0)}° / ${day.maxTemp.toStringAsFixed(0)}°',
-              style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                const SizedBox(width: 8),
+              ],
             ),
-          ],
-        ),
+          Text(
+            '${day.minTemp.toStringAsFixed(0)}° / ${day.maxTemp.toStringAsFixed(0)}°',
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: FarmOSColors.nearBlack,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _WeatherStat extends StatelessWidget {
-  final IconData icon;
   final String label;
   final String value;
+  final IconData icon;
 
   const _WeatherStat({
-    required this.icon,
     required this.label,
     required this.value,
+    required this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, size: 20, color: Colors.green),
+        Icon(icon, size: 18, color: Colors.white70),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
         ),
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white60, fontSize: 11),
+        ),
       ],
+    );
+  }
+}
+
+class _BottomNav extends StatelessWidget {
+  final int currentIndex;
+  const _BottomNav({required this.currentIndex});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: BottomNavigationBar(
+        currentIndex: currentIndex,
+        backgroundColor: Colors.white,
+        elevation: 0,
+        onTap: (index) {
+          switch (index) {
+            case 0:
+              context.go('/home');
+              break;
+            case 1:
+              context.go('/equipment');
+              break;
+            case 2:
+              context.go('/weather');
+              break;
+          }
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.agriculture_outlined),
+            activeIcon: Icon(Icons.agriculture),
+            label: 'Equipment',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.wb_sunny_outlined),
+            activeIcon: Icon(Icons.wb_sunny),
+            label: 'Weather',
+          ),
+        ],
+      ),
     );
   }
 }

@@ -125,7 +125,7 @@ class _AddEquipmentScreenState extends ConsumerState<AddEquipmentScreen> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _category,
+              initialValue: _category,
               items: _categories
                   .map(
                     (c) => DropdownMenuItem(
@@ -214,7 +214,7 @@ class _AddEquipmentScreenState extends ConsumerState<AddEquipmentScreen> {
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
-                        value: _pricingUnit,
+                        initialValue: _pricingUnit,
                         items: _pricingUnits
                             .map(
                               (u) => DropdownMenuItem(

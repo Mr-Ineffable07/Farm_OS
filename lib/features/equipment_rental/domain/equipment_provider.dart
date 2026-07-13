@@ -6,5 +6,13 @@ final equipmentApiProvider = Provider<EquipmentApi>((ref) => EquipmentApi());
 
 final equipmentListProvider = FutureProvider<List<EquipmentModel>>((ref) async {
   final api = ref.read(equipmentApiProvider);
-  return api.listEquipment();
+
+  try {
+    return await api.listEquipment();
+  } catch (e, stack) {
+    print("========== EQUIPMENT ERROR ==========");
+    print(e);
+    print(stack);
+    rethrow;
+  }
 });

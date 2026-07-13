@@ -64,12 +64,23 @@ class WeatherForecast {
   final double latitude;
   final double longitude;
   final List<DayForecast> days;
+  final String locationName;
 
   const WeatherForecast({
     required this.latitude,
     required this.longitude,
     required this.days,
+    this.locationName = 'Your Location',
   });
+
+  WeatherForecast copyWith({String? locationName}) {
+    return WeatherForecast(
+      latitude: latitude,
+      longitude: longitude,
+      days: days,
+      locationName: locationName ?? this.locationName,
+    );
+  }
 
   factory WeatherForecast.fromJson(Map<String, dynamic> json) {
     final daily = json['daily'] as Map<String, dynamic>;

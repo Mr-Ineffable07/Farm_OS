@@ -14,13 +14,21 @@ class EquipmentApi {
     String? category,
     String? district,
   }) async {
+    final queryParameters = <String, dynamic>{};
+
+    if (category != null && category.isNotEmpty) {
+      queryParameters['category'] = category;
+    }
+
+    if (district != null && district.isNotEmpty) {
+      queryParameters['district'] = district;
+    }
+
     final response = await _dio.get(
       '/equipment/',
-      queryParameters: {
-        if (category != null) 'category': category,
-        if (district != null) 'district': district,
-      },
+      queryParameters: queryParameters,
     );
+
     final list = response.data as List<dynamic>;
     return list
         .map((e) => EquipmentModel.fromJson(e as Map<String, dynamic>))
